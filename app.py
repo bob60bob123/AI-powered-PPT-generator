@@ -16,6 +16,16 @@ st.markdown("输入文字材料，AI 自动解析并生成 PPT 文件")
 st.sidebar.header("设置")
 api_key = st.sidebar.text_input("MiniMax API Key", type="password", help="输入你的 MiniMax API Key")
 
+# 风格选择
+st.sidebar.subheader("PPT 风格")
+style_options = {
+    "business": "🌐 商务蓝",
+    "academic": "📚 学术蓝",
+    "training": "🎓 培训绿",
+    "product": "🖥️ 产品灰"
+}
+selected_style = st.sidebar.selectbox("选择风格", options=list(style_options.keys()), format_func=lambda x: style_options[x])
+
 if not api_key:
     st.warning("请输入 MiniMax API Key 才能使用")
     st.stop()
@@ -68,8 +78,10 @@ if st.button("🚀 生成 PPT", type="primary", disabled=not content_text):
                 analyzer = ContentAnalyzer(api_key=api_key)
                 structured = analyzer.analyze(content_text)
 
+                # 强制使用用户选择的风格
+                structured["type"] = selected_style
+
                 st.success(f"分析完成：{structured['title']}")
-                st.json(structured)
 
                 # 生成 PPT
                 with st.spinner("正在生成 PPT..."):
@@ -78,14 +90,22 @@ if st.button("🚀 生成 PPT", type="primary", disabled=not content_text):
                     generator.generate(structured, output_path)
 
                 # 提供下载
-                st.success("PPT 生成完成！")
-                with open(output_path, "rb") as f:
-                    st.download_button(
-                        "📥 下载 PPT 文件",
-                        f,
-                        file_name=f"{structured['title']}.pptx",
-                        mime="application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                    )
+                st.success("🎉 PPT 生成完成！")
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.info(f"📌 风格：{style_options[selected_style]}")
+                with col2:
+                    with open(output_path, "rb") as f:
+                        st.download_button(
+                            "📥 下载 PPT 文件",
+                            f,
+                            file_name=f"{structured['title']}.pptx",
+                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                        )
+
+                # 显示结构预览
+                with st.expander("📋 查看生成的结构"):
+                    st.json(structured)
 
                 os.unlink(output_path)
 
