@@ -17,14 +17,15 @@ st.sidebar.header("设置")
 api_key = st.sidebar.text_input("MiniMax API Key", type="password", help="输入你的 MiniMax API Key")
 
 # 风格选择
-st.sidebar.subheader("PPT 风格")
-style_options = {
-    "business": "🌐 商务蓝",
-    "academic": "📚 学术蓝",
-    "training": "🎓 培训绿",
-    "product": "🖥️ 产品灰"
-}
-selected_style = st.sidebar.selectbox("选择风格", options=list(style_options.keys()), format_func=lambda x: style_options[x])
+generator = PPTGenerator()
+style_options = generator.get_available_styles()
+
+st.sidebar.subheader("🎨 PPT 风格")
+selected_style = st.sidebar.selectbox(
+    "选择风格（26种可选）",
+    options=list(style_options.keys()),
+    format_func=lambda x: f"{x} - {style_options[x]}"
+)
 
 if not api_key:
     st.warning("请输入 MiniMax API Key 才能使用")
@@ -83,11 +84,11 @@ if st.button("🚀 生成 PPT", type="primary", disabled=not content_text):
 
                 st.success(f"分析完成：{structured['title']}")
 
-                # 生成 PPT
+                # 生成 PPT - 使用用户选择的风格
                 with st.spinner("正在生成 PPT..."):
                     generator = PPTGenerator()
                     output_path = tempfile.NamedTemporaryFile(delete=False, suffix=".pptx").name
-                    generator.generate(structured, output_path)
+                    generator.generate(structured, output_path, style_name=selected_style)
 
                 # 提供下载
                 st.success("🎉 PPT 生成完成！")

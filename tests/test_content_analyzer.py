@@ -5,12 +5,14 @@ from services.content_analyzer import ContentAnalyzer
 def test_analyze_content_structure():
     analyzer = ContentAnalyzer(api_key="test-key")
 
+    # 使用 Anthropic 格式的响应
     mock_response = {
-        "choices": [{
-            "message": {
-                "content": '{"title":"年度报告","type":"business","sections":[{"heading":"业绩回顾","points":["营收增长20%","用户突破1亿"]}],"conclusion":""}'
+        "content": [
+            {
+                "type": "text",
+                "text": '{"title":"年度报告","type":"business","sections":[{"heading":"业绩回顾","points":["营收增长20%","用户突破1亿"]}],"conclusion":""}'
             }
-        }]
+        ]
     }
 
     with patch("requests.post") as mock_post:
